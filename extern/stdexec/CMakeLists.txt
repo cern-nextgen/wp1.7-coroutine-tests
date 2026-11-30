@@ -6,7 +6,7 @@ message(STATUS "Building stdexec as part of the CoroutineTests project")
 
 # Declare where to get stdexec from.
 set(COROUTINETESTS_STDEXEC_SOURCE
-    "URL;https://github.com/NVIDIA/stdexec/archive/refs/tags/nvhpc-26.05.tar.gz;URL_MD5;14d830d378be7cf687df97b1c0312c39"
+    "URL;https://github.com/NVIDIA/stdexec/archive/refs/tags/v0.11.0.tar.gz;URL_MD5;67456820345d5b835baff19439f051f2"
     CACHE STRING "Source for stdexec, when built as part of this project")
 
 mark_as_advanced(COROUTINETESTS_STDEXEC_SOURCE)
