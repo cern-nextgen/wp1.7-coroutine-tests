@@ -4,9 +4,9 @@ include(FetchContent)
 # Tell the user what's happening.
 message(STATUS "Building capy as part of the CoroutineTests project")
 
-# Declare where to get stdexec from.
+# Declare where to get capy from.
 set(COROUTINETESTS_CAPY_SOURCE
-    "GIT_REPOSITORY;https://github.com/cppalliance/capy.git;GIT_TAG;9144290189fa149b27617c7d9a476c8fbffb7b8c;GIT_SHALLOW;TRUE"
+    "GIT_REPOSITORY;https://github.com/cppalliance/capy.git;GIT_TAG;0e78c3bc6a590f28cec977d17df4c3b9d98831f4c;GIT_SHALLOW;TRUE"
     CACHE STRING "Source for capy, when built as part of this project")
 
 mark_as_advanced(COROUTINETESTS_CAPY_SOURCE)

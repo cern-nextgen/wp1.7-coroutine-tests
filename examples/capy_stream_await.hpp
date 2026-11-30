@@ -11,7 +11,7 @@ class StreamIoAwaitable {
     bool await_ready() const noexcept { return false; }
 
     void await_suspend(std::coroutine_handle<> handle,
-                       boost::capy::io_env const* env) noexcept {
+                       boost::capy::await_context const* env) noexcept {
         m_context.continuation.h = handle;
         m_context.env = env;
         m_error = cudaLaunchHostFunc(m_stream, resumption_callback, &m_context);
@@ -26,7 +26,7 @@ class StreamIoAwaitable {
     private:
     struct context {
         boost::capy::continuation continuation;
-        boost::capy::io_env const* env;
+        boost::capy::await_context const* env;
     };
     cudaStream_t m_stream;
     cudaError_t m_error = cudaSuccess;
