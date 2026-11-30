@@ -25,7 +25,7 @@ class TimerIoAwaitable {
     bool await_ready() const noexcept { return false; }
 
     void await_suspend(std::coroutine_handle<> handle,
-                       boost::capy::io_env const* env) noexcept {
+                       boost::capy::await_context const* env) noexcept {
         m_continuation.h = handle;
         std::thread([this, env]() {
             const auto self = format_name(m_parent, "TimerIoAwaitable");

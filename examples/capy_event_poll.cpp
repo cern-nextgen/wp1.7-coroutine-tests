@@ -50,7 +50,7 @@ struct Retry {
     boost::capy::continuation continuation;
     bool await_ready() const noexcept { return false; }
     void await_suspend(std::coroutine_handle<> handle,
-                       boost::capy::io_env const* env) noexcept {
+                       boost::capy::await_context const* env) noexcept {
         continuation.h = handle;
         env->executor.post(continuation);
     }
