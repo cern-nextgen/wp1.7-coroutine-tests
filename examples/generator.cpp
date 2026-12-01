@@ -17,11 +17,20 @@ CoroutineTests::Generator<int> sequence(int start, int end) {
 }
 
 #ifdef __cpp_lib_generator
+
+#if defined(__GNUC__) && !defined(__clang__)
+// Work around for gcc false positive
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmismatched-new-delete"
+#endif
 std::generator<int> sequence_std(int start, int end) {
     for (int i = start; i < end; ++i) {
         co_yield i;
     }
 }
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 #endif
 
 // Unbounded ranges
@@ -42,12 +51,20 @@ CoroutineTests::Generator<std::uint32_t> xorshift_generator(
 }
 
 #ifdef __cpp_lib_generator
+#if defined(__GNUC__) && !defined(__clang__)
+// Work around for gcc false positive
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmismatched-new-delete"
+#endif
 std::generator<std::uint32_t> xorshift_generator_std(std::uint32_t seed) {
     while (true) {
         seed = xorshift32(seed);
         co_yield seed;
     }
 }
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 #endif
 
 // throwing exceptions
@@ -63,6 +80,11 @@ CoroutineTests::Generator<int> throwing_generator() {
 }
 
 #ifdef __cpp_lib_generator
+#if defined(__GNUC__) && !defined(__clang__)
+// Work around for gcc false positive
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmismatched-new-delete"
+#endif
 std::generator<int> throwing_generator_std() {
     auto i = 0;
     while (true) {
@@ -72,6 +94,9 @@ std::generator<int> throwing_generator_std() {
         co_yield i++;
     }
 }
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 #endif
 
 int main() {
