@@ -2,9 +2,10 @@
 
 // Backend selection: stdexec (default) or beman::execution
 
+#include "logging_utils.hpp"
+
 #ifdef USE_BEMAN
 #include <beman/execution/execution.hpp>
-#include <beman/task/task.hpp>
 #include <iostream>
 namespace execution = beman::execution;
 #else
@@ -13,6 +14,12 @@ namespace execution = beman::execution;
 #include <stdexec/execution.hpp>
 namespace execution {
 using namespace stdexec;
+
+using sender_tag = stdexec::sender_t;
+using receiver_tag = stdexec::receiver_t;
+using scheduler_tag = stdexec::scheduler_t;
+using operation_state_tag = stdexec::operation_state_t;
+
 template <typename T>
 using task = exec::task<T>;
 using run_loop = execution::run_loop;
@@ -26,18 +33,29 @@ struct Scope {
 
 #ifdef USE_BEMAN
     beman::execution::counting_scope scope;
+
     // helper for spawning with counting scope
+    // Wraps tasks to suppress errors since spawn() requires infallible senders
+    struct make_infallible {
+        template <execution::sender Sender>
+        auto operator()(Sender&& sndr) const {
+            return execution::upon_error(
+                std::forward<Sender>(sndr), [](auto&& /*err*/) noexcept {
+                    // Log and suppress the error
+                    log() << "Suppressed error in spawned task" << std::endl;
+                    // Return void, which will make the sender complete with
+                    // set_value
+                });
+        }
+    };
+
     static auto sched_spawn(auto scheduler, auto&& sender, auto&& token) {
         auto work = execution::starts_on(
             scheduler, std::forward<decltype(sender)>(sender));
-        return execution::spawn(
-            execution::write_env(
-                std::move(work) | execution::upon_error([](auto&&) noexcept {
-                    std::cerr << "Error" << std::endl;
-                }),
-                execution::detail::make_env(execution::get_scheduler,
-                                            scheduler)),
-            std::forward<decltype(token)>(token));
+        // Apply error suppression
+        auto safe_work = make_infallible{}(std::move(work));
+        return execution::spawn(std::move(safe_work),
+                                std::forward<decltype(token)>(token));
     }
 #else
     exec::async_scope scope;
