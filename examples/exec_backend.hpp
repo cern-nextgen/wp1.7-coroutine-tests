@@ -2,6 +2,8 @@
 
 // Backend selection: stdexec (default) or beman::execution
 
+#include "logging_utils.hpp"
+
 #ifdef USE_BEMAN
 #include <beman/execution/execution.hpp>
 #include <iostream>
@@ -31,18 +33,29 @@ struct Scope {
 
 #ifdef USE_BEMAN
     beman::execution::counting_scope scope;
+
     // helper for spawning with counting scope
+    // Wraps tasks to suppress errors since spawn() requires infallible senders
+    struct make_infallible {
+        template <execution::sender Sender>
+        auto operator()(Sender&& sndr) const {
+            return execution::upon_error(
+                std::forward<Sender>(sndr), [](auto&& /*err*/) noexcept {
+                    // Log and suppress the error
+                    log() << "Suppressed error in spawned task" << std::endl;
+                    // Return void, which will make the sender complete with
+                    // set_value
+                });
+        }
+    };
+
     static auto sched_spawn(auto scheduler, auto&& sender, auto&& token) {
         auto work = execution::starts_on(
             scheduler, std::forward<decltype(sender)>(sender));
-        return execution::spawn(
-            execution::write_env(
-                std::move(work) | execution::upon_error([](auto&&) noexcept {
-                    std::cerr << "Error" << std::endl;
-                }),
-                execution::detail::make_env(execution::get_scheduler,
-                                            scheduler)),
-            std::forward<decltype(token)>(token));
+        // Apply error suppression
+        auto safe_work = make_infallible{}(std::move(work));
+        return execution::spawn(std::move(safe_work),
+                                std::forward<decltype(token)>(token));
     }
 #else
     exec::async_scope scope;

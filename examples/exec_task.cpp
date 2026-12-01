@@ -61,11 +61,10 @@ struct VerboseScheduler {
                    });
         }
 
-        // mandatory get_completion_signatures() method for sender
-        template <class Env>
-        auto get_completion_signatures(Env&&) noexcept
-            -> execution::completion_signatures_of_t<decltype(make_sender()),
-                                                     Env> {
+        // mandatory consteval get_completion_signatures for beman.execution
+        template <typename...>
+        static consteval auto get_completion_signatures() noexcept
+            -> execution::completion_signatures<execution::set_value_t()> {
             return {};
         }
 
@@ -83,6 +82,12 @@ struct VerboseScheduler {
 
     // mandatory equality operator for scheduler
     bool operator==(const VerboseScheduler&) const = default;
+
+    // mandatory query method for forward_progress_guarantee
+    auto query(const execution::get_forward_progress_guarantee_t&)
+        const noexcept -> execution::forward_progress_guarantee {
+        return execution::get_forward_progress_guarantee(baseSched);
+    }
 };
 
 execution::task<tools::StatusCode> tool1_execute(std::string_view parent) {

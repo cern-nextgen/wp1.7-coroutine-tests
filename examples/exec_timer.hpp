@@ -16,6 +16,14 @@ struct TimerSender {
     using completion_signatures =
         execution::completion_signatures<execution::set_value_t(StatusCode)>;
 
+    // mandatory consteval get_completion_signatures for beman.execution
+    template <typename...>
+    static consteval auto get_completion_signatures() noexcept
+        -> execution::completion_signatures<
+            execution::set_value_t(StatusCode)> {
+        return {};
+    }
+
     // associated operation state
     template <execution::receiver Receiver>
     struct Operation {

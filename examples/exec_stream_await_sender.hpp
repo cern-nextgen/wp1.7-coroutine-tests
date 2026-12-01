@@ -18,6 +18,13 @@ class stream_await_sender {
     using completion_signatures =
         execution::completion_signatures<execution::set_value_t(cudaError_t)>;
 
+    // mandatory get_completion_signatures for beman.execution
+    template <typename...>
+    static consteval auto get_completion_signatures() noexcept
+        -> completion_signatures {
+        return {};
+    }
+
     explicit stream_await_sender(const cudaStream_t stream)
         : m_stream(stream) {}
     env get_env() const noexcept { return {}; }

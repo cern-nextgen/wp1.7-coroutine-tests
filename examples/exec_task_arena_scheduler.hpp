@@ -122,6 +122,12 @@ class TaskArenaScheduler {
     bool operator==(const TaskArenaScheduler& other) const noexcept {
         return m_context == other.m_context;
     }
+
+    // mandatory for beman.execution scheduler concept
+    auto query(const execution::get_forward_progress_guarantee_t&)
+        const noexcept -> execution::forward_progress_guarantee {
+        return execution::forward_progress_guarantee::concurrent;
+    }
 };
 
 struct TaskArenaScheduler::Sender {
@@ -132,6 +138,13 @@ struct TaskArenaScheduler::Sender {
 
     using completion_signatures =
         execution::completion_signatures<execution::set_value_t()>;
+
+    // mandatory for beman.execution
+    template <typename...>
+    static consteval auto get_completion_signatures() noexcept
+        -> completion_signatures {
+        return {};
+    }
 
     template <execution::receiver Receiver>
     auto connect(Receiver&& receiver) {
